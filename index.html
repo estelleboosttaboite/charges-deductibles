@@ -104,7 +104,7 @@ details[open]>summary .chev{transform:rotate(225deg)}
 .charge.done .check-row{background:var(--light)}
 /* CTA milieu / fin */
 .cta-band{text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:36px 24px;margin:30px auto 6px;max-width:840px}
-.cta-band h2{margin-bottom:8px}
+.cta-band h2{margin-bottom:8px;text-wrap:balance}
 .cta-band p{color:var(--muted);max-width:560px;margin:0 auto 20px}
 .empty{display:none;text-align:center;padding:50px 20px;color:var(--muted)}
 .empty.show{display:block}
@@ -303,7 +303,7 @@ footer p{padding:0 10px;text-wrap:pretty}
   </div>
 
   <div class="cta-band" id="ctaMilieu">
-    <h2>Tu coches, tu vois les oublis.<br>Et après ?</h2>
+    <h2>Tu coches, tu vois les oublis.<br>Et après&nbsp;?</h2>
     <p>C'est exactement ce qu'on regarde ensemble pendant l'appel découverte gratuit de 30 minutes : un seul point, celui qui te bloque le plus, et une première action claire.</p>
     <a class="cta" href="https://www.boosttaboite.fr/decouverte">Réserver mon appel découverte gratuit · 30 minutes</a>
     <span class="cta-note">Tu choisis ton créneau, je m'occupe du reste.</span>
@@ -342,7 +342,7 @@ footer p{padding:0 10px;text-wrap:pretty}
     </div>
 
     <div class="cta-band">
-      <h2>Un mot te bloque encore ?</h2>
+      <h2>Un mot te bloque<br>encore&nbsp;?</h2>
       <p>Le lexique donne les bases. L'appel découverte gratuit de 30 minutes les applique à ton entreprise : un seul point, celui qui te bloque le plus, et tu repars avec une première action.</p>
       <a class="cta" href="https://www.boosttaboite.fr/decouverte">Réserver mon appel découverte gratuit · 30 minutes</a>
       <span class="cta-note">Tu choisis ton créneau,<br>je m'occupe du reste.</span>
@@ -489,7 +489,7 @@ function updateProgress(){
   else if(done < 15) msg = "Tu en as déjà " + done + " en place. Il en reste " + (47-done) + " à regarder : c'est là que se cachent les oublis.";
   else if(done < 35) msg = done + " sur 47, belle base. Les " + (47-done) + " restantes méritent un coup d'œil, une par une.";
   else if(done < 47) msg = "Presque tout est en place : " + done + " sur 47. Reste à vérifier que chacune est bien justifiée et au bon montant.";
-  else msg = "47 sur 47. La question devient : chacune est-elle bien justifiée, au bon prorata, dans le bon régime ?";
+  else msg = "47 sur 47. La question devient : chacune est-elle bien justifiée, au bon prorata, dans le bon régime\u00a0?";
   document.getElementById("progressMsg").textContent = msg;
 }
 checks.forEach(function(c){ c.addEventListener("change", updateProgress); });
