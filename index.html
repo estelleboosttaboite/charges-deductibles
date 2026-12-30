@@ -800,11 +800,28 @@ btnPdf.addEventListener("click", function(){
 btnSend.addEventListener("click", function(){
   if(!validPrenom()) return;
   var d = bilanData(); setBusy(true); bilanStatus.textContent = "";
-  var subject = "Mon bilan des 47 charges déductibles — " + d.prenom;
+  var restantes = 47 - d.done;
+  var subject = "Bilan charges — " + d.prenom + (d.metier ? " (" + d.metier + ")" : "") + " — " + d.done + "/47 — " + restantes + " à regarder";
   var lines = d.families.map(function(f){ return "- " + f.name + " : " + f.done + " / " + f.items.length; }).join("\n");
-  var bodyText = "Bonjour Estelle,\n\nVoici mon bilan des charges déductibles, fait avec ton lexique"
-    + (d.metier ? " (" + d.metier + ")" : "") + " : " + d.done + " charges déjà en place sur 47.\n\n"
-    + lines + "\n\nJe te joins mon PDF en pièce jointe.\n\n" + d.prenom;
+  function listeCharges(ok){
+    var blocs = [];
+    d.families.forEach(function(f){
+      var items = f.items.filter(function(it){ return it.ok === ok; });
+      if(items.length) blocs.push(f.name + " (" + items.length + ")\n" + items.map(function(it){ return (ok ? "✓ " : "○ ") + it.title; }).join("\n"));
+    });
+    return blocs.length ? blocs.join("\n\n") : "Aucune.";
+  }
+  var bodyText = "Bonjour Estelle,\n\nVoici mon bilan des charges déductibles, fait avec ton lexique.\n\n"
+    + "RÉSUMÉ\n"
+    + "Prénom : " + d.prenom + "\n"
+    + "Métier : " + (d.metier || "non précisé") + "\n"
+    + "Date : " + d.date + "\n"
+    + "Résultat : " + d.done + " / 47 charges déjà en place — " + restantes + " à regarder\n\n"
+    + "LECTURE DU BILAN\n" + bilanMessage(d.done) + "\n\n"
+    + "PAR FAMILLE\n" + lines + "\n\n"
+    + "À REGARDER (" + restantes + ")\n" + listeCharges(false) + "\n\n"
+    + "DÉJÀ EN PLACE (" + d.done + ")\n" + listeCharges(true) + "\n\n"
+    + "Je te joins mon PDF en pièce jointe.\n\n" + d.prenom;
   generatePdf(d).then(function(blob){
     var file = null;
     try { file = new File([blob], pdfFilename(d), {type:"application/pdf"}); } catch(e) { file = null; }
