@@ -796,10 +796,10 @@ function capturerMailLexique(){
   donnees.append("PRENOM", d.prenom);
   donnees.append("EMAIL", email);
   donnees.append("CHARGES_EN_PLACE", String(d.done));
-  donnees.append("CHARGES_A_REGARDER", restantes.join(", ").slice(0,190));
+  donnees.append("CHARGES_A_REGARDER", tronquer190(restantes.join(", ")));
   donnees.append("email_address_check", "");
   donnees.append("locale", "fr");
-  donnees.append("MESSAGE_CHARGES", bilanMessage(d.done).slice(0,190));
+  donnees.append("MESSAGE_CHARGES", tronquer190(bilanMessage(d.done)));
   donnees.append("SOURCE_LEAD_MAGNET", "lexique-charges");
   return fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"});
 }
