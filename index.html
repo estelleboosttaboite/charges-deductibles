@@ -785,7 +785,7 @@ function setBusy(busy){
   btnPdf.textContent = busy ? "Je t’envoie ton bilan…" : "Je veux mon bilan par mail";
 }
 var BREVO_FORM_URL = "https://5beecec0.sibforms.com/serve/MUIFAB7SNYXaA1fAAb5BT8Z66lLj2dUT9Xl-yB3M9XPcRlRKXzLF3-AvLxXm6KVUGJZNLfIGHFsCgWeIkoCOOCvuAt-_hevCfguJOocNfc7sRqW7-TgRsDGlPQy_S5DmraiiUHtGXxouiVwGvmu-j0J2ZWAsguliTJOxrPzyirhNxAn-xKKPuCGpgWJJ9Xrl_qf-j4AIekwsdItrhA==";
-function envoyerBrevo(donnees){
+function fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"}){
   return new Promise(function(resolve){
     var cadre=document.createElement("iframe"); cadre.name="brevo-cadre"; cadre.style.display="none"; document.body.appendChild(cadre);
     var formulaire=document.createElement("form"); formulaire.method="POST"; formulaire.action=BREVO_FORM_URL; formulaire.target="brevo-cadre"; formulaire.style.display="none";
@@ -809,7 +809,7 @@ function capturerMailLexique(){
   donnees.append("email_address_check", "");
   donnees.append("locale", "fr");
   donnees.append("SOURCE_LEAD_MAGNET", "lexique-charges");
-  return envoyerBrevo(donnees);
+  return fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"});
 }
 function validPrenom(){
   var v = document.getElementById("prenom").value.trim();
