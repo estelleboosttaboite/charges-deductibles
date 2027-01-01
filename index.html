@@ -259,9 +259,6 @@ footer p{padding:0 10px;text-wrap:pretty}
 .metier-btn,input{border-radius:16px}
 .logo{width:clamp(110px,30vw,140px);height:auto;border-radius:0}
 .photo-estelle{border-radius:200px 200px 22px 22px !important}
-
-/* vert foncé sur les mots forts, comme sur le site (31/12/2026) */
-h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-ligne h3,p.accroche{color:#113937 !important}
 </style>
 </head>
 <body>
@@ -341,7 +338,7 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
 
   <section class="bilan" id="bilan">
     <h2>Garde ton bilan,<br>ou envoie-le-moi</h2>
-    <p>Quand tu as coché tes charges, télécharge ton PDF : il récapitule celles déjà en place et celles à regarder, pour le garder dans un coin de ta tête. Tu peux aussi me l'envoyer, sans rendez-vous : je le lirai et je te répondrai.</p>
+    <p>Quand tu as coché tes charges, valide ton adresse mail et reçois ton bilan complet : celles déjà en place, celles à regarder, et les conseils d’Estelle pour décider en dirigeante.</p>
     <p class="bilan-count"><strong id="bilanCount">0 / 47</strong> charges déjà en place</p>
     <div class="bilan-fields">
       <label>
@@ -352,13 +349,21 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
         <span>Ton métier</span>
         <input id="metier" type="text" placeholder="Ex. : coiffure, esthétique, massage…" autocomplete="organization-title">
       </label>
+      <label>
+        <span>Ton adresse mail</span>
+        <input id="email" type="email" placeholder="prenom@tonentreprise.fr" autocomplete="email">
+      </label>
     </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:14px;line-height:1.45">
+      <input id="consentement-mails" type="checkbox" style="margin-top:3px">
+      <span>Oui, je veux recevoir mon bilan et les conseils d’Estelle par mail pour comprendre mes chiffres et grandir en dirigeante. Je peux me désinscrire à tout moment.</span>
+    </label>
     <div class="bilan-actions">
-      <button class="btn-pdf" id="btnPdf" type="button">Télécharger mon PDF</button>
-      <button class="btn-send" id="btnSend" type="button">Envoyer à Estelle</button>
+      <button class="btn-pdf" id="btnPdf" type="button">Je veux mon bilan par mail</button>
+      <button class="btn-send" id="btnSend" type="button" hidden>Envoyer à Estelle</button>
     </div>
     <p class="bilan-status" id="bilanStatus" aria-live="polite"></p>
-    <p class="bilan-note">L'envoi ouvre ton application mail, ou le partage sur téléphone, avec ton PDF prêt à partir vers contact@boosttaboite.fr. Rien ne part sans ton accord.</p>
+    <p class="bilan-note">Ton bilan arrive par mail. Si tu ne le vois pas dans deux minutes, regarde dans tes spams ou promotions.</p>
   </section>
 
   <div class="cta-band" id="ctaMilieu">
@@ -777,7 +782,25 @@ function downloadBlob(blob, name){
 }
 function setBusy(busy){
   btnPdf.disabled = busy; btnSend.disabled = busy;
-  btnPdf.textContent = busy ? "Je prépare ton PDF…" : "Télécharger mon PDF";
+  btnPdf.textContent = busy ? "Je t’envoie ton bilan…" : "Je veux mon bilan par mail";
+}
+var BREVO_FORM_URL = "https://5beecec0.sibforms.com/serve/MUIFAB7SNYXaA1fAAb5BT8Z66lLj2dUT9Xl-yB3M9XPcRlRKXzLF3-AvLxXm6KVUGJZNLfIGHFsCgWeIkoCOOCvuAt-_hevCfguJOocNfc7sRqW7-TgRsDGlPQy_S5DmraiiUHtGXxouiVwGvmu-j0J2ZWAsguliTJOxrPzyirhNxAn-xKKPuCGpgWJJ9Xrl_qf-j4AIekwsdItrhA==";
+function capturerMailLexique(){
+  var email = document.getElementById("email").value.trim();
+  var consentement = document.getElementById("consentement-mails").checked;
+  if(!BREVO_FORM_URL || !consentement || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Promise.reject(new Error("consentement"));
+  var d = bilanData();
+  var restantes = [];
+  d.families.forEach(function(f){ f.items.forEach(function(it){ if(!it.ok) restantes.push(it.title); }); });
+  var donnees = new FormData();
+  donnees.append("PRENOM", d.prenom);
+  donnees.append("EMAIL", email);
+  donnees.append("CHARGES_EN_PLACE", String(d.done));
+  donnees.append("CHARGES_A_REGARDER", restantes.join(", "));
+  donnees.append("email_address_check", "");
+  donnees.append("locale", "fr");
+  donnees.append("SOURCE_LEAD_MAGNET", "lexique-charges");
+  return fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"});
 }
 function validPrenom(){
   var v = document.getElementById("prenom").value.trim();
@@ -792,16 +815,16 @@ function validPrenom(){
 btnPdf.addEventListener("click", function(){
   if(!validPrenom()) return;
   var d = bilanData(); setBusy(true); bilanStatus.textContent = "";
-  generatePdf(d).then(function(blob){
-    downloadBlob(blob, pdfFilename(d));
-    bilanStatus.textContent = "Ton PDF est téléchargé, " + d.prenom + " : " + d.done + " charges déjà en place, " + (47 - d.done) + " à regarder. Garde-le dans un coin de ta tête.";
+  capturerMailLexique().then(function(){
+    bilanStatus.textContent = "C’est envoyé, " + d.prenom + ". Confirme ton adresse dans le mail que tu vas recevoir, puis ton bilan arrive : " + d.done + " charges déjà en place, " + (47 - d.done) + " à regarder. Pense à regarder tes spams ou promotions.";
   }).catch(function(){
-    bilanStatus.textContent = "Le PDF n'a pas pu être préparé sur cet appareil. Réessaie, ou envoie-moi simplement ton prénom et ton nombre de charges cochées par mail.";
+    bilanStatus.textContent = "Coche la case juste au-dessus et vérifie ton adresse mail pour recevoir ton bilan.";
   }).then(function(){ setBusy(false); });
 });
 
 btnSend.addEventListener("click", function(){
   if(!validPrenom()) return;
+  capturerMailLexique();
   var d = bilanData(); setBusy(true); bilanStatus.textContent = "";
   var restantes = 47 - d.done;
   var subject = "Bilan charges — " + d.prenom + (d.metier ? " (" + d.metier + ")" : "") + " — " + d.done + "/47 — " + restantes + " à regarder";
